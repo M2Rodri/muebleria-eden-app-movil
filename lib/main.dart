@@ -7,9 +7,9 @@ import 'app.dart';
 import 'config/app_config.dart';
 import 'controllers/context_controller.dart';
 import 'controllers/preferences_controller.dart';
-import 'repositories/demo_registro_repository.dart';
+import 'repositories/backend_rest_registro_repository.dart';
 import 'repositories/registro_repository.dart';
-import 'repositories/supabase_registro_repository.dart';
+import 'services/backend_api_service.dart';
 import 'services/location_service.dart';
 import 'services/preferences_service.dart';
 import 'services/weather_service.dart';
@@ -24,16 +24,19 @@ Future<void> main() async {
     PreferencesService(prefs),
   );
 
-  RegistroRepository repository = DemoRegistroRepository();
+  final backendApiService = BackendApiService(
+    baseUrl: config.apiBaseUrl,
+  );
+  await backendApiService.init();
+
+  RegistroRepository repository = BackendRestRegistroRepository(
+    backendApiService,
+  );
 
   if (config.useSupabase) {
     await Supabase.initialize(
       url: config.supabaseUrl,
       publishableKey: config.supabasePublishableKey,
-    );
-
-    repository = SupabaseRegistroRepository(
-      Supabase.instance.client,
     );
   }
 
@@ -41,6 +44,7 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         Provider<AppConfig>.value(value: config),
+        Provider<BackendApiService>.value(value: backendApiService),
         ChangeNotifierProvider<PreferencesController>.value(
           value: preferencesController,
         ),

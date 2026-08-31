@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/app_config.dart';
 import '../controllers/preferences_controller.dart';
 import '../repositories/registro_repository.dart';
+import '../services/backend_api_service.dart';
 import 'about_adaptation_screen.dart';
 import 'alertas_stock_screen.dart';
 import 'catalogo_screen.dart';
@@ -43,6 +44,20 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _cargarResumenDia() async {
     setState(() => _loadingResumen = true);
     try {
+      try {
+        final backendApi = context.read<BackendApiService>();
+        final stats = await backendApi.getDashboardStats();
+        if (mounted && stats.isNotEmpty) {
+          setState(() {
+            _ventasHoy = (stats['totalVentasHoy'] ?? stats['ventasHoy'] as num?)?.toInt() ?? 0;
+            _montoHoy = (stats['montoTotalHoy'] ?? stats['montoHoy'] as num?)?.toDouble() ?? 0.0;
+            _alertasStock = (stats['alertasStock'] ?? stats['totalAlertas'] as num?)?.toInt() ?? 0;
+            _loadingResumen = false;
+          });
+          return;
+        }
+      } catch (_) {}
+
       final items = await context.read<RegistroRepository>().fetchAll();
       final hoy = DateTime.now();
       final ventasDeHoy = items.where((item) {

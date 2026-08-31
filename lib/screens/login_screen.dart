@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/auth_service.dart';
+import '../services/backend_api_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -35,6 +37,15 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
+      // Intentar iniciar sesión en el backend REST Spring Boot en paralelo
+      try {
+        final backendApi = context.read<BackendApiService>();
+        await backendApi.login(
+          _emailController.text,
+          _passwordController.text,
+        );
+      } catch (_) {}
+
       final service = AuthService(Supabase.instance.client);
 
       if (_registerMode) {
