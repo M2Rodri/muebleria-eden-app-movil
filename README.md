@@ -15,9 +15,8 @@ La aplicación móvil de **Mueblería Edén** digitaliza el flujo integral de ve
 * **Backend Cloud & Base de Datos:** Supabase (PostgreSQL 15) con autenticación `Supabase Auth` y políticas RLS.
 * **Gestor de Estado:** Provider 6.1.5 (`ChangeNotifier`, inyección de repositorios y controladores desacoplados).
 * **APIs Externas Integradas:**
-  * **Open-Meteo Weather API:** Consulta meteorológica en tiempo real para Santa Cruz de la Sierra (`https://api.open-meteo.com/v1/forecast`) para análisis de contexto climático en entregas.
-  * **OpenStreetMap (Tile Server OSM):** Visualización de cartografía interactiva sin requerir API Keys de pago mediante `flutter_map` y `latlong2`.
-  * *(Nota de transparencia técnica: Tras auditar el código fuente, la aplicación **no** utiliza Google Places API ni Google Distance Matrix; la geolocalización y renderizado cartográfico se resuelven de forma nativa y abierta mediante Geolocator y OpenStreetMap).*
+  * **Open-Meteo Weather API:** Consulta meteorológica en tiempo real para Santa Cruz de la Sierra (`https://api.open-meteo.com/v1/forecast`) implementada en `lib/services/weather_service.dart`.
+  * **OpenStreetMap & Cartografía:** Renderizado y visualización de mapas interactivos mediante `flutter_map` y `latlong2` implementado en `lib/screens/context/context_lab_screen.dart`.
 
 ---
 
@@ -85,8 +84,8 @@ El proyecto utiliza archivos JSON de configuración mediante `--dart-define-from
 ```json
 {
   "DEMO_MODE": "false",
-  "SUPABASE_URL": "https://ilcbyytezumnqphkkaqm.supabase.co",
-  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_J2qUBgJPsV_ZsUuCqaJTCg_dby3daZA",
+  "SUPABASE_URL": "https://tu-proyecto.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "tu_clave_publica_aqui",
   "API_BASE_URL": "http://127.0.0.1:8080"
 }
 ```
