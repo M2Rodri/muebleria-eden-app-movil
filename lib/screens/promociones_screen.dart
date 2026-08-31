@@ -120,7 +120,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
         fechaInicio: hoy.subtract(const Duration(days: 3)),
         fechaFin: hoy.add(const Duration(days: 10)),
         activo: true,
-        productos: const <PromocionProducto>[
+        productos: <PromocionProducto>[
           _catalogoDisponible[0], // Cama Box Spring King
           _catalogoDisponible[4], // Colchón Ortopédico King
           _catalogoDisponible[8], // Almohada Memory Foam
@@ -134,7 +134,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
         fechaInicio: hoy.subtract(const Duration(days: 5)),
         fechaFin: hoy.add(const Duration(days: 15)),
         activo: true,
-        productos: const <PromocionProducto>[
+        productos: <PromocionProducto>[
           _catalogoDisponible[1], // Cama Box 2 Plazas
           _catalogoDisponible[5], // Colchón Ortopédico 2 Plazas
           _catalogoDisponible[10], // Juego de Sábanas
@@ -148,7 +148,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
         fechaInicio: hoy.subtract(const Duration(days: 1)),
         fechaFin: hoy.add(const Duration(days: 20)),
         activo: true,
-        productos: const <PromocionProducto>[
+        productos: <PromocionProducto>[
           _catalogoDisponible[8],  // Almohada Memory Foam
           _catalogoDisponible[9],  // Protector Impermeable
         ],
@@ -161,7 +161,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
         fechaInicio: hoy.subtract(const Duration(days: 30)),
         fechaFin: hoy.subtract(const Duration(days: 2)), // Vencida
         activo: true,
-        productos: const <PromocionProducto>[
+        productos: <PromocionProducto>[
           _catalogoDisponible[11], // Frazada Sherpa King
         ],
       ),
