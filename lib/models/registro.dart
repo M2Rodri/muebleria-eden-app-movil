@@ -10,6 +10,9 @@ class Registro {
     required this.estado,       // pendiente | en_camino | entregado
     this.monto,                 // Monto total en Bs.
     this.telefono,              // Teléfono del cliente
+    this.metodoPago = 'Efectivo',
+    this.descuento = 0.0,
+    this.precioOriginal,
     this.createdAt,
     this.contexto,              // Coordenadas GPS del domicilio
   });
@@ -20,6 +23,9 @@ class Registro {
   final String estado;
   final double? monto;
   final String? telefono;
+  final String metodoPago;
+  final double descuento;
+  final double? precioOriginal;
   final DateTime? createdAt;
   final ContextSnapshot? contexto;
 
@@ -31,6 +37,9 @@ class Registro {
       estado: map['estado']?.toString() ?? 'pendiente',
       monto: (map['monto'] as num?)?.toDouble(),
       telefono: map['telefono']?.toString(),
+      metodoPago: map['metodo_pago']?.toString() ?? 'Efectivo',
+      descuento: (map['descuento'] as num?)?.toDouble() ?? 0.0,
+      precioOriginal: (map['precio_original'] as num?)?.toDouble(),
       createdAt: DateTime.tryParse(map['created_at']?.toString() ?? ''),
       contexto: ContextSnapshot.tryFromDatabase(map),
     );
@@ -42,8 +51,12 @@ class Registro {
       'titulo': titulo.trim(),
       'descripcion': descripcion.trim(),
       'estado': estado,
-      'monto': monto,
-      'telefono': telefono?.trim(),
+      if (monto != null) 'monto': monto,
+      if (telefono != null && telefono!.trim().isNotEmpty)
+        'telefono': telefono!.trim(),
+      'metodo_pago': metodoPago,
+      'descuento': descuento,
+      if (precioOriginal != null) 'precio_original': precioOriginal,
     };
 
     if (contexto != null) {
@@ -53,21 +66,30 @@ class Registro {
   }
 
   Map<String, dynamic> toUpdateMap() {
-    return <String, dynamic>{
+    final data = <String, dynamic>{
       'titulo': titulo.trim(),
       'descripcion': descripcion.trim(),
       'estado': estado,
-      'monto': monto,
-      'telefono': telefono?.trim(),
-      'latitude': contexto?.latitude,
-      'longitude': contexto?.longitude,
-      'temperature_c': contexto?.weather.temperatureC,
-      'weather_code': contexto?.weather.weatherCode,
-      'weather_summary': contexto?.weather.summary,
-      'context_source': contexto?.source,
-      'context_captured_at':
-          contexto?.capturedAt.toUtc().toIso8601String(),
+      if (monto != null) 'monto': monto,
+      if (telefono != null && telefono!.trim().isNotEmpty)
+        'telefono': telefono!.trim(),
+      'metodo_pago': metodoPago,
+      'descuento': descuento,
+      if (precioOriginal != null) 'precio_original': precioOriginal,
     };
+
+    if (contexto != null) {
+      data.addAll({
+        'latitude': contexto?.latitude,
+        'longitude': contexto?.longitude,
+        'temperature_c': contexto?.weather.temperatureC,
+        'weather_code': contexto?.weather.weatherCode,
+        'weather_summary': contexto?.weather.summary,
+        'context_source': contexto?.source,
+        'context_captured_at': contexto?.capturedAt.toUtc().toIso8601String(),
+      });
+    }
+    return data;
   }
 
   Registro copyWith({
@@ -77,6 +99,9 @@ class Registro {
     String? estado,
     double? monto,
     String? telefono,
+    String? metodoPago,
+    double? descuento,
+    double? precioOriginal,
     DateTime? createdAt,
     ContextSnapshot? contexto,
   }) {
@@ -87,6 +112,9 @@ class Registro {
       estado: estado ?? this.estado,
       monto: monto ?? this.monto,
       telefono: telefono ?? this.telefono,
+      metodoPago: metodoPago ?? this.metodoPago,
+      descuento: descuento ?? this.descuento,
+      precioOriginal: precioOriginal ?? this.precioOriginal,
       createdAt: createdAt ?? this.createdAt,
       contexto: contexto ?? this.contexto,
     );

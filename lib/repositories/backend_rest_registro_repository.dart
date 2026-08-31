@@ -2,6 +2,7 @@ import '../models/context_snapshot.dart';
 import '../models/registro.dart';
 import '../models/weather_snapshot.dart';
 import '../services/backend_api_service.dart';
+import 'demo_registro_repository.dart';
 import 'registro_repository.dart';
 
 /// Repositorio que consume la API REST del backend central Spring Boot
@@ -73,9 +74,11 @@ class BackendRestRegistroRepository implements RegistroRepository {
       _localCache.addAll(items);
       return items;
     } catch (_) {
-      // Si el backend aún no tiene ventas o no está disponible, retorna la caché
+      // Si el backend aún no tiene ventas o no está disponible, retorna la caché o demo
       if (_localCache.isNotEmpty) return _localCache;
-      rethrow;
+      final demoItems = await DemoRegistroRepository().fetchAll();
+      _localCache.addAll(demoItems);
+      return demoItems;
     }
   }
 

@@ -1,15 +1,18 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_config.dart';
 import '../controllers/preferences_controller.dart';
+import '../models/registro.dart';
 import '../repositories/registro_repository.dart';
 import '../services/backend_api_service.dart';
 import 'about_adaptation_screen.dart';
 import 'alertas_stock_screen.dart';
 import 'catalogo_screen.dart';
 import 'context/context_lab_screen.dart';
+import 'notificaciones_screen.dart';
 import 'promociones_screen.dart';
 import 'record_form_screen.dart';
 import 'records_screen.dart';
@@ -28,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _alertasStock = 0;
   bool _loadingResumen = true;
   int _currentNavIndex = 0;
+  List<Registro> _ventasDeHoyLista = <Registro>[];
 
   // Paleta de colores cálida y elegante (Verde oscuro, Salvia, Crema y Pasteles)
   static const Color colorFondo = Color(0xFFF9F8F5); // Crema / Blanco cálido
@@ -75,6 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (mounted) {
         setState(() {
+          _ventasDeHoyLista = ventasDeHoy;
           _ventasHoy = ventasDeHoy.length;
           _montoHoy = ventasDeHoy.fold(
             0.0,
@@ -87,6 +92,384 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (_) {
       if (mounted) setState(() => _loadingResumen = false);
     }
+  }
+
+  void _mostrarDetalleMontosHoy() {
+    final hoy = DateTime.now();
+    final ventas = _ventasDeHoyLista;
+    final totalFacturado = _montoHoy;
+
+    // Desglose por método de pago
+    double efectivo = 0.0;
+    double transferencia = 0.0;
+    double qr = 0.0;
+    double tarjeta = 0.0;
+    int cantEfectivo = 0;
+    int cantTransferencia = 0;
+    int cantQr = 0;
+    int cantTarjeta = 0;
+
+    double montoEntregado = 0.0;
+    double montoPendiente = 0.0;
+    double totalDescuentos = 0.0;
+
+    for (final v in ventas) {
+      final m = v.monto ?? 0.0;
+      final metodo = v.metodoPago.toLowerCase();
+      totalDescuentos += v.descuento;
+
+      if (v.estado == 'entregado') {
+        montoEntregado += m;
+      } else {
+        montoPendiente += m;
+      }
+
+      if (metodo.contains('efectivo')) {
+        efectivo += m;
+        cantEfectivo++;
+      } else if (metodo.contains('transf')) {
+        transferencia += m;
+        cantTransferencia++;
+      } else if (metodo.contains('qr')) {
+        qr += m;
+        cantQr++;
+      } else {
+        tarjeta += m;
+        cantTarjeta++;
+      }
+    }
+
+    final ticketMedio = ventas.isNotEmpty ? totalFacturado / ventas.length : 0.0;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.70,
+        minChildSize: 0.45,
+        maxChildSize: 0.92,
+        builder: (sheetCtx, scrollController) => ListView(
+          controller: scrollController,
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
+          children: <Widget>[
+            // Indicador de arrastre
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Encabezado financiero
+            Row(
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F4EC),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.account_balance_wallet_rounded, color: verdeOscuro, size: 24),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Text(
+                        'Balance Financiero de Hoy',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: textoPrincipal,
+                        ),
+                      ),
+                      Text(
+                        '${hoy.day}/${hoy.month}/${hoy.year} · Santa Cruz, Bolivia',
+                        style: const TextStyle(fontSize: 12, color: textoSecundario),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Tarjeta principal de Total Facturado
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: <Color>[verdeOscuro, Color(0xFF2C5E43)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: verdeOscuro.withValues(alpha: 0.25),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'TOTAL FACTURADO HOY',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      Text(
+                        'Bs. ${totalFacturado.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '${ventas.length} transacciones',
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(color: Colors.white24, height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text(
+                        'Ticket promedio: Bs. ${ticketMedio.toStringAsFixed(0)}',
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12),
+                      ),
+                      if (totalDescuentos > 0)
+                        Text(
+                          'Rebajas: -Bs. ${totalDescuentos.toStringAsFixed(0)}',
+                          style: const TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Estado de cobro: Cobrado vs Por cobrar
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE8F5E9),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFF2E7D32).withValues(alpha: 0.25)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: const <Widget>[
+                            Icon(Icons.check_circle_outline, size: 16, color: Color(0xFF2E7D32)),
+                            SizedBox(width: 6),
+                            Text('Entregado / Cobrado', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2E7D32))),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Bs. ${montoEntregado.toStringAsFixed(0)}',
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF2E7D32)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF4E5),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFD97706).withValues(alpha: 0.25)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: const <Widget>[
+                            Icon(Icons.hourglass_empty, size: 16, color: Color(0xFFD97706)),
+                            SizedBox(width: 6),
+                            Text('Pendiente de cobro', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFD97706))),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Bs. ${montoPendiente.toStringAsFixed(0)}',
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFFD97706)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+
+            // Desglose por método de pago
+            const Text(
+              'Desglose por Métodos de Pago:',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textoPrincipal),
+            ),
+            const SizedBox(height: 8),
+            _buildFilaMetodoPago('Efectivo en Tienda / Entrega', efectivo, cantEfectivo, Icons.money_rounded, const Color(0xFF2E7D32)),
+            _buildFilaMetodoPago('Transferencia Bancaria', transferencia, cantTransferencia, Icons.account_balance_rounded, const Color(0xFF1D709F)),
+            _buildFilaMetodoPago('QR Simple (BCP / BNB / Ganadero)', qr, cantQr, Icons.qr_code_2_rounded, const Color(0xFF7C3AED)),
+            if (tarjeta > 0)
+              _buildFilaMetodoPago('Tarjeta Débito/Crédito', tarjeta, cantTarjeta, Icons.credit_card_rounded, const Color(0xFFD97706)),
+            const SizedBox(height: 18),
+
+            // Lista de transacciones de hoy
+            const Text(
+              'Transacciones de Hoy:',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textoPrincipal),
+            ),
+            const SizedBox(height: 8),
+            if (ventas.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Center(child: Text('No hay ventas registradas hoy.', style: TextStyle(color: Colors.grey))),
+              )
+            else
+              ...ventas.map((v) => Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9F8F5),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(v.titulo, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${v.descripcion} · ${v.metodoPago}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: <Widget>[
+                            Text(
+                              'Bs. ${v.monto?.toStringAsFixed(0) ?? '0'}',
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: verdeOscuro),
+                            ),
+                            Text(
+                              v.estado.toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                                color: v.estado == 'entregado' ? const Color(0xFF2E7D32) : const Color(0xFFD97706),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  )),
+            const SizedBox(height: 16),
+
+            // Botón Cerrar
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: verdeOscuro,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cerrar Balance', style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilaMetodoPago(String metodo, double monto, int cant, IconData icon, Color color) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: color, size: 16),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(metodo, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          ),
+          Text(
+            '$cant vta(s) · ',
+            style: const TextStyle(fontSize: 11, color: Colors.grey),
+          ),
+          Text(
+            'Bs. ${monto.toStringAsFixed(0)}',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: color),
+          ),
+        ],
+      ),
+    );
   }
 
   void _ir(Widget pantalla) {
@@ -106,40 +489,48 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: colorFondo,
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
-          color: verdeOscuro,
-          backgroundColor: Colors.white,
-          onRefresh: _cargarResumenDia,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics(),
+        child: Column(
+          children: <Widget>[
+            // ── 1. CABECERA FIJA SUPERIOR (Menú ☰ + Título + Logout) ──────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
+              child: _buildHeader(config),
             ),
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 110),
-            children: <Widget>[
-              // ── 1. ENCABEZADO CON MENÚ DE 3 LÍNEAS ────────────────────
-              _buildHeader(config),
-              const SizedBox(height: 14),
+            // ── CUERPO PRINCIPAL DESPLAZABLE (MAIN) ──────────────────────────
+            Expanded(
+              child: RefreshIndicator(
+                color: verdeOscuro,
+                backgroundColor: Colors.white,
+                onRefresh: _cargarResumenDia,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 110),
+                  children: <Widget>[
+                    // ── 2. BANNER DE CONEXIÓN SUPABASE ─────────────────────────
+                    _buildConnectionBanner(config),
+                    const SizedBox(height: 16),
 
-              // ── 2. BANNER DE CONEXIÓN SUPABASE ─────────────────────────
-              _buildConnectionBanner(config),
-              const SizedBox(height: 16),
+                    // ── 3. SALUDO CON ILUSTRACIÓN DE INTERIOR DE HOGAR ─────────
+                    _buildGreeting(nombre),
+                    const SizedBox(height: 16),
 
-              // ── 3. SALUDO CON ILUSTRACIÓN DE INTERIOR DE HOGAR ─────────
-              _buildGreeting(nombre),
-              const SizedBox(height: 16),
+                    // ── 4. RESUMEN DEL DÍA (CON ACCESOS INTERACTIVOS) ──────────
+                    _buildSummaryCard(),
+                    const SizedBox(height: 12),
 
-              // ── 4. RESUMEN DEL DÍA (CON ACCESOS INTERACTIVOS) ──────────
-              _buildSummaryCard(),
-              const SizedBox(height: 12),
-
-              // ── 5. SECCIÓN PRINCIPAL: CUADRÍCULA DE MÓDULOS ───────────
-              _buildModuleGrid(),
-              const SizedBox(height: 22),
-            ],
-          ),
+                    // ── 5. SECCIÓN PRINCIPAL: CUADRÍCULA DE MÓDULOS ───────────
+                    _buildModuleGrid(),
+                    const SizedBox(height: 22),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-      // ── 6. BARRA DE NAVEGACIÓN FLOTANTE ELEVADA SIMPLIFICADA ──────────
+      // ── 6. BARRA DE NAVEGACIÓN FLOTANTE ELEVADA TRANSLÚCIDA ──────────
       extendBody: true,
       bottomNavigationBar: _buildFloatingBottomNav(),
     );
@@ -512,32 +903,32 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: Icons.shopping_bag_outlined,
                     value: '$_ventasHoy',
                     label: 'Ventas hoy',
-                    bgColor: const Color(0xFFF1F8F4),
-                    iconColor: const Color(0xFF2E7D32),
+                    bgColor: const Color(0xFFE8F4EC),
+                    iconColor: verdeOscuro,
                     onTap: () => _ir(const RecordsScreen()),
                   ),
                 ),
                 const SizedBox(width: 10),
-                // 2. Monto total (Verde billete - Tocar para ver ventas)
+                // 2. Monto total (Tocar para ver balance financiero detallado)
                 Expanded(
                   child: _buildMetricItem(
                     icon: Icons.payments_outlined,
                     value: 'Bs. ${_montoHoy.toStringAsFixed(0)}',
                     label: 'Monto total',
-                    bgColor: const Color(0xFFEFF8F2),
-                    iconColor: const Color(0xFF257942),
-                    onTap: () => _ir(const RecordsScreen()),
+                    bgColor: const Color(0xFFE8F4EC),
+                    iconColor: verdeOscuro,
+                    onTap: _mostrarDetalleMontosHoy,
                   ),
                 ),
                 const SizedBox(width: 10),
-                // 3. Pendientes (Triángulo naranja - Tocar para ver pendientes)
+                // 3. Pendientes (Tocar para ver pendientes)
                 Expanded(
                   child: _buildMetricItem(
-                    icon: Icons.warning_amber_rounded,
+                    icon: Icons.local_shipping_outlined,
                     value: '$_alertasStock',
                     label: 'Pendientes',
-                    bgColor: const Color(0xFFFEF6E9),
-                    iconColor: const Color(0xFFE67E22),
+                    bgColor: const Color(0xFFE8F4EC),
+                    iconColor: verdeOscuro,
                     onTap: () => _ir(const RecordsScreen(initialFilter: 'pendiente')),
                   ),
                 ),
@@ -724,9 +1115,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 12),
 
-        // Fila 3: Tarjeta 5 (Módulo de Promociones - Full Ancho)
+        // Fila 3: Tarjeta 5 (Promociones - Full Ancho)
         _ModuleCardFullWidth(
-          title: 'Módulo de Promociones',
+          title: 'Promociones',
           description: 'Descuentos, ofertas vigentes y combos especiales',
           icon: Icons.local_offer_outlined,
           watermarkIcon: Icons.percent_rounded,
@@ -739,89 +1130,117 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // =========================================================================
-  // SECCIÓN 6: BARRA DE NAVEGACIÓN FLOTANTE ELEVADA (Inicio, +, Acceso Rápido)
+  // SECCIÓN 6: BARRA DE NAVEGACIÓN FLOTANTE TRANSLÚCIDA (Inicio, +, Notificaciones)
   // =========================================================================
   Widget _buildFloatingBottomNav() {
     return Container(
       margin: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-      height: 64,
+      height: 66,
       decoration: BoxDecoration(
-        color: Colors.white,
         borderRadius: BorderRadius.circular(28),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.09),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: verdeOscuro.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: <Widget>[
-              // Botón 1: Inicio (Izquierda)
-              _buildNavItem(
-                icon: Icons.home_rounded,
-                label: 'Inicio',
-                isSelected: _currentNavIndex == 0,
-                onTap: () => setState(() => _currentNavIndex = 0),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.84),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.9),
+                width: 1.5,
               ),
-              // Espacio central para la bolita flotante (+)
-              const SizedBox(width: 70),
-              // Botón 2: Acceso rápido a Promociones (Derecha)
-              _buildNavItem(
-                icon: Icons.local_offer_outlined,
-                label: 'Promociones',
-                isSelected: _currentNavIndex == 1,
-                onTap: () {
-                  setState(() => _currentNavIndex = 1);
-                  _ir(const PromocionesScreen());
-                },
-              ),
-            ],
-          ),
-          // Botón central flotante (+)
-          Positioned(
-            top: -14,
-            child: GestureDetector(
-              onTap: () async {
-                final changed = await Navigator.push<bool>(
-                  context,
-                  MaterialPageRoute<bool>(
-                    builder: (_) => const RecordFormScreen(),
-                  ),
-                );
-                if (changed == true) _cargarResumenDia();
-              },
-              child: Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: verdeOscuro,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: verdeOscuro.withValues(alpha: 0.38),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: <Widget>[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    // Botón 1: Inicio (Izquierda)
+                    _buildNavItem(
+                      icon: _currentNavIndex == 0
+                          ? Icons.home_rounded
+                          : Icons.home_outlined,
+                      label: 'Inicio',
+                      isSelected: _currentNavIndex == 0,
+                      onTap: () => setState(() => _currentNavIndex = 0),
+                    ),
+                    // Espacio central para la bolita flotante (+)
+                    const SizedBox(width: 68),
+                    // Botón 2: Notificaciones Consolidadas (Derecha)
+                    _buildNavItem(
+                      icon: _currentNavIndex == 1
+                          ? Icons.notifications_rounded
+                          : Icons.notifications_outlined,
+                      label: 'Notificaciones',
+                      isSelected: _currentNavIndex == 1,
+                      onTap: () {
+                        setState(() => _currentNavIndex = 1);
+                        _ir(const NotificacionesScreen());
+                      },
                     ),
                   ],
                 ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.add_rounded,
-                  color: Colors.white,
-                  size: 32,
+                // Botón central flotante (+)
+                Positioned(
+                  top: -12,
+                  child: GestureDetector(
+                    onTap: () async {
+                      final changed = await Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute<bool>(
+                          builder: (_) => const RecordFormScreen(),
+                        ),
+                      );
+                      if (changed == true) _cargarResumenDia();
+                    },
+                    child: Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: <Color>[Color(0xFF244F3A), Color(0xFF1B3B2B)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: verdeOscuro.withValues(alpha: 0.38),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.add_rounded,
+                        color: Colors.white,
+                        size: 32,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -832,29 +1251,40 @@ class _HomeScreenState extends State<HomeScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 23,
-              color: isSelected ? verdeOscuro : const Color(0xFFA0A8A3),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                color: isSelected ? verdeOscuro : const Color(0xFFA0A8A3),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? verdeOscuro.withValues(alpha: 0.12)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                icon,
+                size: 22,
+                color: isSelected ? verdeOscuro : const Color(0xFF7A8A80),
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                  color: isSelected ? verdeOscuro : const Color(0xFF7A8A80),
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

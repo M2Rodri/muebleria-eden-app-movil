@@ -67,6 +67,19 @@ class ContextController extends ChangeNotifier {
     );
   }
 
+  Future<void> useCustomLocation({
+    required double latitude,
+    required double longitude,
+    required String zonaName,
+  }) async {
+    _lastAction = LastAction.tarijaApi;
+    await _loadWeatherFor(
+      latitude: latitude,
+      longitude: longitude,
+      source: zonaName,
+    );
+  }
+
   Future<void> useGpsAndApi() async {
     _lastAction = LastAction.gpsApi;
     _setLoading(ContextStatus.loadingLocation);

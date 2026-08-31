@@ -6,6 +6,7 @@ class PromocionProducto {
     required this.sku,
     required this.precioOriginal,
     required this.categoria,
+    this.imagenUrl = '',
   });
 
   final int id;
@@ -13,6 +14,7 @@ class PromocionProducto {
   final String sku;
   final double precioOriginal;
   final String categoria;
+  final String imagenUrl;
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -21,6 +23,7 @@ class PromocionProducto {
       'sku': sku,
       'precioOriginal': precioOriginal,
       'categoria': categoria,
+      'imagenUrl': imagenUrl,
     };
   }
 
@@ -31,6 +34,7 @@ class PromocionProducto {
       sku: map['sku']?.toString() ?? '',
       precioOriginal: (map['precioOriginal'] as num?)?.toDouble() ?? 0.0,
       categoria: map['categoria']?.toString() ?? '',
+      imagenUrl: map['imagenUrl']?.toString() ?? '',
     );
   }
 }

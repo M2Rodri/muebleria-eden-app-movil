@@ -6,97 +6,220 @@ class AboutAdaptationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sobre esta App')),
+      appBar: AppBar(title: const Text('Acerca de la app')),
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: const <Widget>[
-          _SectionTitle('App: Mueblería Edén — Gestión Móvil del Negocio'),
-          SizedBox(height: 8),
-          Text(
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1B3B2B),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.bed_rounded, color: Colors.white, size: 28),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Text(
+                        'Mueblería Edén',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Row(
+                        children: <Widget>[
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF4EFA8B).withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: const Color(0xFF4EFA8B), width: 0.8),
+                            ),
+                            child: const Text(
+                              'v1.0.0+1',
+                              style: TextStyle(
+                                color: Color(0xFF4EFA8B),
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Gestión Móvil 360°',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const _SectionTitle('App: Mueblería Edén — Gestión Móvil del Negocio'),
+          const SizedBox(height: 8),
+          const Text(
             'Aplicación móvil desarrollada en Flutter para que el dueño de '
             'Mueblería Edén gestione su negocio de camas, colchones y '
             'accesorios desde su celular, sin depender de la computadora.',
             style: TextStyle(color: Colors.grey),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           _AdaptItem(
             numero: '1',
             titulo: 'Problema real que resuelve',
             cuerpo:
-                'El dueño de una tienda local de camas y colchones en Santa Cruz '
-                'necesita: registrar sus ventas del día y el monto en Bs., '
-                'saber qué productos están agotándose, y ubicar el domicilio '
-                'exacto del cliente para coordinar el flete de muebles pesados.',
+                'El dueño de una tienda de descanso y mueblería en Santa Cruz '
+                'necesita: registrar ventas en bolivianos (Bs.), controlar inventario '
+                'con alertas de stock mínimo para reposición de taller, aplicar promociones '
+                'y calcular el costo de transporte sugerido hasta el domicilio del cliente '
+                'evitando pérdidas por fletes mal cobrados.',
           ),
           _AdaptItem(
             numero: '2',
             titulo: 'Entidad principal del dominio',
             cuerpo:
-                'VentaEntrega (Registro): Almacena el nombre del cliente, '
-                'teléfono, producto(s) vendido(s) (cama, colchón, accesorio), '
-                'monto en Bolivianos (Bs.), estado de la entrega '
-                '(pendiente / en camino / entregado) y coordenadas GPS '
-                'del domicilio de entrega.',
+                'Venta (Registro): Modelo de negocio completo que almacena: cliente, '
+                'teléfono, producto(s) vendido(s), precio de catálogo, rebaja acordada, '
+                'monto final en Bs., método de pago (Efectivo, Transferencia, QR Simple, Tarjeta), '
+                'estado de entrega (pendiente / entregado) y georreferenciación GPS.',
           ),
           _AdaptItem(
             numero: '3',
             titulo: 'API externa con sentido',
             cuerpo:
-                'Open-Meteo REST API (https://api.open-meteo.com): Consulta '
-                'asíncrona con Future / async-await del estado del tiempo en '
-                'la zona de entrega. Informa al dueño si hay lluvia o condiciones '
-                'adversas para mover muebles de madera o colchones tapizados '
-                'que pueden dañarse al mojarse durante el transporte.',
+                '1. Open-Meteo REST API: Monitoreo en tiempo real de lluvia y clima '
+                'para evitar daños en colchones y muebles durante el traslado.\n'
+                '2. Distance & Geocoding: Cálculo de distancia desde la tienda central '
+                '(-17.7833, -63.1821) y sugerencia de costo de transporte por zona en Santa Cruz.',
           ),
           _AdaptItem(
             numero: '4',
             titulo: 'Capacidad nativa con sentido (Hardware)',
             cuerpo:
-                'GPS del dispositivo (geolocator) + Mapa interactivo '
-                '(flutter_map): Captura las coordenadas exactas del domicilio '
-                'del cliente al momento de la venta para que el chofer del flete '
-                'llegue sin perderse. Selector de 4 capas: Satelital Google '
-                'Híbrido, Esri HD, Calles OpenStreetMap y Relieve Topográfico.',
+                '• GPS Geolocator: Captura precisa de coordenadas del cliente.\n'
+                '• Mapa interactivo (flutter_map): 4 capas dinámicas (Satelital Híbrido, '
+                'Esri HD, OpenStreetMap y Relieve Topográfico).\n'
+                '• Cámara / Galería de imágenes: Documentación visual de stock y catálogo de fábrica.',
           ),
           _AdaptItem(
             numero: '5',
             titulo: 'Estado de carga, dato y error',
             cuerpo:
-                'Flujo completo en la pantalla GPS:\n'
-                '• Loading: CircularProgressIndicator mientras obtiene GPS o consulta API.\n'
-                '• Datos: Tarjeta con latitud, longitud, temperatura y mapa interactivo.\n'
-                '• Error controlado: Botón "Simular Error" + botón Reintentar.\n'
-                '• Plan B Offline: Datos de rescate locales si no hay señal celular.',
+                '• Loading: Indicadores de progreso circulares y skeletons en consultas asíncronas.\n'
+                '• Éxito / Datos: Listados reactivos, balance financiero de hoy y visualización en mapa.\n'
+                '• Error controlado: Captura de excepciones con botón "Reintentar" y botón para simular fallas.\n'
+                '• Resiliencia / Plan B: Respaldo offline local que nunca bloquea el cierre de una venta.',
           ),
           _AdaptItem(
             numero: '6',
             titulo: 'Datos que deben persistirse',
             cuerpo:
-                '• SharedPreferences: Nombre del dueño y sucursal activa.\n'
-                '• Modo DEMO (en memoria): 5 ventas de prueba con datos reales del negocio.\n'
-                '• Supabase / PostgreSQL (modo en línea): Persistencia en la nube '
-                'con Row Level Security (RLS) y autenticación de usuario.',
+                '• Supabase / PostgreSQL: Base de datos en la nube con Row Level Security (RLS) '
+                'y autenticación segura de usuarios.\n'
+                '• Modo DEMO: 5 ventas precargadas en memoria listas para defensa 100% offline.\n'
+                '• SharedPreferences: Preferencias locales de sesión, nombre y sucursal.',
           ),
           _AdaptItem(
             numero: '7',
             titulo: 'Evidencias para defensa',
             cuerpo:
-                '• APK funcional: app-release.apk generado con flutter build apk --release.\n'
-                '• README.md: Descripción del negocio, arquitectura, instrucciones.\n'
-                '• Carpeta evidencias/: Capturas de cada pantalla en funcionamiento.\n'
-                '• Git: Historial de commits con avance progresivo del proyecto.',
+                '• APK compilado: app-release.apk funcional para demostración en dispositivo.\n'
+                '• Dashboard financiero: Métricas de ventas, montos y métodos de pago.\n'
+                '• CRUD completo: Creación, actualización rápida de estado, recibo y eliminación.\n'
+                '• Control de stock: Alertas de stock bajo (0 o < mínimo) con detalle de reposición.',
           ),
-          SizedBox(height: 20),
-          Divider(),
-          SizedBox(height: 8),
-          _SectionTitle('Arquitectura técnica'),
-          SizedBox(height: 8),
+          const SizedBox(height: 20),
+          const Divider(),
+          const SizedBox(height: 12),
+          const _SectionTitle('Arquitectura técnica'),
+          const SizedBox(height: 10),
+          _buildArchitectureCard(),
+        ],
+      ),
+    );
+  }
+
+  static Widget _buildArchitectureCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B3B2B),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: const <Widget>[
+              Icon(Icons.layers_rounded, color: Color(0xFF4EFA8B), size: 20),
+              SizedBox(width: 8),
+              Text(
+                'Capas y Patrones de Diseño',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildArchRow('Patrón Arquitectónico', 'Controller → Service → Repository → Model → UI'),
+          _buildArchRow('Gestión de Estado', 'Provider (ChangeNotifier)'),
+          _buildArchRow('Backend & Auth', 'Supabase (PostgreSQL + RLS)'),
+          _buildArchRow('Almacenamiento Local', 'SharedPreferences + Demo In-Memory'),
+          _buildArchRow('Servicios Nativos & API', 'geolocator · flutter_map · Open-Meteo REST API'),
+        ],
+      ),
+    );
+  }
+
+  static Widget _buildArchRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
           Text(
-            'Patrón: Controller → Service → Repository → Model → UI\n'
-            'Estado: Provider (ChangeNotifier)\n'
-            'Persistencia: SharedPreferences + Supabase / DemoRepository\n'
-            'GPS: geolocator  |  Mapa: flutter_map  |  API: http',
-            style: TextStyle(fontFamily: 'monospace', fontSize: 13),
+            label,
+            style: const TextStyle(
+              color: Color(0xFF4EFA8B),
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.3,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.9),
+              fontSize: 12,
+              fontFamily: 'monospace',
+            ),
           ),
         ],
       ),

@@ -8,7 +8,9 @@ import 'config/app_config.dart';
 import 'controllers/context_controller.dart';
 import 'controllers/preferences_controller.dart';
 import 'repositories/backend_rest_registro_repository.dart';
+import 'repositories/demo_registro_repository.dart';
 import 'repositories/registro_repository.dart';
+import 'repositories/supabase_registro_repository.dart';
 import 'services/backend_api_service.dart';
 import 'services/location_service.dart';
 import 'services/preferences_service.dart';
@@ -29,15 +31,18 @@ Future<void> main() async {
   );
   await backendApiService.init();
 
-  RegistroRepository repository = BackendRestRegistroRepository(
-    backendApiService,
-  );
+  RegistroRepository repository;
 
   if (config.useSupabase) {
     await Supabase.initialize(
       url: config.supabaseUrl,
       publishableKey: config.supabasePublishableKey,
     );
+    repository = SupabaseRegistroRepository(Supabase.instance.client);
+  } else if (config.demoMode) {
+    repository = DemoRegistroRepository();
+  } else {
+    repository = BackendRestRegistroRepository(backendApiService);
   }
 
   runApp(

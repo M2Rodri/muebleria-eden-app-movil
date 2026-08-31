@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/promocion.dart';
+import '../widgets/product_image_widget.dart';
 
 class PromocionesScreen extends StatefulWidget {
   const PromocionesScreen({super.key});
@@ -9,7 +10,7 @@ class PromocionesScreen extends StatefulWidget {
 }
 
 class _PromocionesScreenState extends State<PromocionesScreen> {
-  // Catálogo base de productos disponibles para asociar a promociones
+  // Catálogo base de productos disponibles para asociar a promociones con imágenes reales
   static const List<PromocionProducto> _catalogoDisponible = <PromocionProducto>[
     PromocionProducto(
       id: 1,
@@ -17,6 +18,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'CAM-BS-KING-01',
       precioOriginal: 3500.0,
       categoria: 'Camas',
+      imagenUrl: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 2,
@@ -24,6 +26,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'CAM-BX-2P-02',
       precioOriginal: 2200.0,
       categoria: 'Camas',
+      imagenUrl: 'https://images.unsplash.com/photo-1540518614846-7ede433c4570?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 3,
@@ -31,6 +34,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'CAM-BX-15P-03',
       precioOriginal: 1600.0,
       categoria: 'Camas',
+      imagenUrl: 'https://images.unsplash.com/photo-1616046229478-9901c5536a45?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 4,
@@ -38,6 +42,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'CAM-BX-SD-04',
       precioOriginal: 1350.0,
       categoria: 'Camas',
+      imagenUrl: 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 5,
@@ -45,6 +50,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'COL-ORT-KG-01',
       precioOriginal: 2800.0,
       categoria: 'Colchones',
+      imagenUrl: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 6,
@@ -52,6 +58,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'COL-ORT-2P-02',
       precioOriginal: 1850.0,
       categoria: 'Colchones',
+      imagenUrl: 'https://images.unsplash.com/photo-1582582621959-48d27397dc69?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 7,
@@ -59,6 +66,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'COL-SEM-HR-03',
       precioOriginal: 950.0,
       categoria: 'Colchones',
+      imagenUrl: 'https://images.unsplash.com/photo-1629949009765-40f75053f3e5?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 8,
@@ -66,6 +74,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'COL-MEM-2P-04',
       precioOriginal: 2400.0,
       categoria: 'Colchones',
+      imagenUrl: 'https://images.unsplash.com/photo-1631049552057-403cdb8f0658?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 9,
@@ -73,6 +82,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'ACC-ALM-MEM-01',
       precioOriginal: 180.0,
       categoria: 'Accesorios',
+      imagenUrl: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 10,
@@ -80,6 +90,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'ACC-PROT-IMP-02',
       precioOriginal: 120.0,
       categoria: 'Accesorios',
+      imagenUrl: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 11,
@@ -87,6 +98,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'ACC-SAB-KG-03',
       precioOriginal: 320.0,
       categoria: 'Accesorios',
+      imagenUrl: 'https://images.unsplash.com/photo-1616627547584-bf28cee262db?w=500&auto=format&fit=crop&q=80',
     ),
     PromocionProducto(
       id: 12,
@@ -94,6 +106,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       sku: 'ACC-FRAZ-KG-04',
       precioOriginal: 240.0,
       categoria: 'Accesorios',
+      imagenUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=500&auto=format&fit=crop&q=80',
     ),
   ];
 
@@ -104,7 +117,6 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
   final TextEditingController _busquedaCtrl = TextEditingController();
 
   static const Color verdeOscuro = Color(0xFF1B3B2B);
-  static const Color verdeSalvia = Color(0xFF4E7760);
   static const Color colorFondo = Color(0xFFF9F8F5);
 
   @override
@@ -289,7 +301,7 @@ class _PromocionesScreenState extends State<PromocionesScreen> {
       backgroundColor: colorFondo,
       appBar: AppBar(
         title: const Text(
-          'Módulo de Promociones',
+          'Promociones',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         backgroundColor: Colors.white,
@@ -675,39 +687,61 @@ class _TarjetaPromocion extends StatelessWidget {
                     children: promocion.productos.map((prod) {
                       final precioPromo = promocion.calcularPrecioDescuento(prod.precioOriginal);
                       return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(vertical: 5),
                         child: Row(
                           children: <Widget>[
-                            const Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF2E7D32)),
+                            ProductImageWidget(
+                              imageUrl: prod.imagenUrl,
+                              width: 38,
+                              height: 38,
+                              borderRadius: 8,
+                              fallbackIcon: Icons.bed_rounded,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Text(
-                                prod.nombre,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    prod.nombre,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    prod.categoria,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'Bs. ${prod.precioOriginal.toStringAsFixed(0)}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey,
-                                decoration: TextDecoration.lineThrough,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Bs. ${precioPromo.toStringAsFixed(0)}',
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E7A3E),
-                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: <Widget>[
+                                Text(
+                                  'Bs. ${prod.precioOriginal.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.grey,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                                Text(
+                                  'Bs. ${precioPromo.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF1E7A3E),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -749,6 +783,7 @@ class _FormularioPromocionModalState extends State<_FormularioPromocionModal> {
   late DateTime _fechaFin;
   late bool _activo;
   late List<int> _productosSeleccionadosIds;
+  String _filtroCategoria = 'Todas';
 
   @override
   void initState() {
@@ -930,37 +965,107 @@ class _FormularioPromocionModalState extends State<_FormularioPromocionModal> {
               ),
               const SizedBox(height: 16),
 
-              // Selector de productos
-              const Text(
-                'Seleccionar Productos Incluidos *',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              // Selector de productos con filtro por categoría
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  const Text(
+                    'Seleccionar Productos Incluidos *',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                  Text(
+                    '${_productosSeleccionadosIds.length} seleccionados',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1B3B2B),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
+
+              // Chips de filtro por categoría (Camas, Colchones, Accesorios)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: <String>['Todas', 'Camas', 'Colchones', 'Accesorios'].map((cat) {
+                    final isSel = _filtroCategoria == cat;
+                    final count = cat == 'Todas'
+                        ? widget.catalogo.length
+                        : widget.catalogo.where((p) => p.categoria == cat).length;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 6, bottom: 6),
+                      child: ChoiceChip(
+                        label: Text(
+                          '$cat ($count)',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
+                            color: isSel ? Colors.white : const Color(0xFF1B3B2B),
+                          ),
+                        ),
+                        selected: isSel,
+                        selectedColor: const Color(0xFF1B3B2B),
+                        backgroundColor: const Color(0xFFF9F8F5),
+                        side: BorderSide(
+                          color: isSel ? const Color(0xFF1B3B2B) : Colors.grey.shade300,
+                        ),
+                        onSelected: (s) {
+                          if (s) setState(() => _filtroCategoria = cat);
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 6),
+
               Container(
-                height: 180,
+                height: 190,
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey.shade300),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: ListView.builder(
-                  itemCount: widget.catalogo.length,
-                  itemBuilder: (ctx, idx) {
-                    final item = widget.catalogo[idx];
-                    final checked = _productosSeleccionadosIds.contains(item.id);
-                    return CheckboxListTile(
-                      dense: true,
-                      value: checked,
-                      title: Text(item.nombre, style: const TextStyle(fontSize: 13)),
-                      subtitle: Text('Bs. ${item.precioOriginal.toStringAsFixed(0)} · ${item.categoria}',
-                          style: const TextStyle(fontSize: 11)),
-                      onChanged: (bool? val) {
-                        setState(() {
-                          if (val == true) {
-                            _productosSeleccionadosIds.add(item.id);
-                          } else {
-                            _productosSeleccionadosIds.remove(item.id);
-                          }
-                        });
+                child: Builder(
+                  builder: (ctx) {
+                    final productosFiltrados = _filtroCategoria == 'Todas'
+                        ? widget.catalogo
+                        : widget.catalogo.where((p) => p.categoria == _filtroCategoria).toList();
+
+                    if (productosFiltrados.isEmpty) {
+                      return const Center(
+                        child: Text('No hay productos en esta categoría.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      );
+                    }
+
+                    return ListView.builder(
+                      itemCount: productosFiltrados.length,
+                      itemBuilder: (listCtx, idx) {
+                        final item = productosFiltrados[idx];
+                        final checked = _productosSeleccionadosIds.contains(item.id);
+                        return CheckboxListTile(
+                          dense: true,
+                          secondary: ProductImageWidget(
+                            imageUrl: item.imagenUrl,
+                            width: 34,
+                            height: 34,
+                            borderRadius: 6,
+                          ),
+                          value: checked,
+                          title: Text(item.nombre, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          subtitle: Text('Bs. ${item.precioOriginal.toStringAsFixed(0)} · ${item.categoria}',
+                              style: const TextStyle(fontSize: 11)),
+                          onChanged: (bool? val) {
+                            setState(() {
+                              if (val == true) {
+                                _productosSeleccionadosIds.add(item.id);
+                              } else {
+                                _productosSeleccionadosIds.remove(item.id);
+                              }
+                            });
+                          },
+                        );
                       },
                     );
                   },

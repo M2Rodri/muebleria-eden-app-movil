@@ -28,9 +28,23 @@ class SupabaseRegistroRepository implements RegistroRepository {
 
   @override
   Future<void> create(Registro registro) async {
-    await client
-        .from('registros_demo')
-        .insert(registro.toInsertMap(_userId));
+    final map = registro.toInsertMap(_userId);
+    try {
+      await client.from('registros_demo').insert(map);
+    } on PostgrestException catch (e) {
+      if (e.code == 'PGRST204' || e.message.contains('column')) {
+        // Fallback intentando solo con columnas base si no se ha corrido la migración SQL aún
+        final baseMap = <String, dynamic>{
+          'user_id': _userId,
+          'titulo': registro.titulo.trim(),
+          'descripcion': registro.descripcion.trim(),
+          'estado': registro.estado,
+        };
+        await client.from('registros_demo').insert(baseMap);
+      } else {
+        rethrow;
+      }
+    }
   }
 
   @override
@@ -40,10 +54,21 @@ class SupabaseRegistroRepository implements RegistroRepository {
       throw ArgumentError('El registro no tiene id.');
     }
 
-    await client
-        .from('registros_demo')
-        .update(registro.toUpdateMap())
-        .eq('id', id);
+    final map = registro.toUpdateMap();
+    try {
+      await client.from('registros_demo').update(map).eq('id', id);
+    } on PostgrestException catch (e) {
+      if (e.code == 'PGRST204' || e.message.contains('column')) {
+        final baseMap = <String, dynamic>{
+          'titulo': registro.titulo.trim(),
+          'descripcion': registro.descripcion.trim(),
+          'estado': registro.estado,
+        };
+        await client.from('registros_demo').update(baseMap).eq('id', id);
+      } else {
+        rethrow;
+      }
+    }
   }
 
   @override
