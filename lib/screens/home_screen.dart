@@ -89,31 +89,36 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: colorFondo,
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           color: verdeOscuro,
           backgroundColor: Colors.white,
           onRefresh: _cargarResumenDia,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 110),
             children: <Widget>[
               // ── 1. ENCABEZADO ─────────────────────────────────────────
               _buildHeader(config),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
 
-              // ── 2. BANNER DE CONEXIÓN ──────────────────────────────────
+              // ── 2. BANNER DE CONEXIÓN SUPABASE ─────────────────────────
               _buildConnectionBanner(config),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
 
-              // ── 3. SALUDO ─────────────────────────────────────────────
+              // ── 3. SALUDO CON ILUSTRACIÓN DE INTERIOR DE HOGAR ─────────
               _buildGreeting(nombre),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // ── 4. RESUMEN DEL DÍA ─────────────────────────────────────
               _buildSummaryCard(),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
 
-              // ── 5. SECCIÓN PRINCIPAL: CUADRÍCULA DE TARJETAS ───────────
+              // ── 5. SECCIÓN PRINCIPAL: CUADRÍCULA DE MÓDULOS ───────────
               _buildModuleGrid(),
+              const SizedBox(height: 22),
             ],
           ),
         ),
@@ -130,19 +135,34 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildHeader(AppConfig config) {
     return Row(
       children: <Widget>[
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: verdeOscuro.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: const Icon(
-            Icons.bed_outlined,
-            color: verdeOscuro,
-            size: 24,
+        InkWell(
+          onTap: () => _ir(const AboutAdaptationScreen()),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: verdeOscuro.withValues(alpha: 0.12),
+                width: 1,
+              ),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.menu_rounded,
+              color: verdeOscuro,
+              size: 22,
+            ),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,16 +171,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 'Mueblería Edén',
                 style: TextStyle(
                   fontFamily: 'Roboto',
-                  fontSize: 22,
+                  fontSize: 21,
                   fontWeight: FontWeight.w800,
                   color: textoPrincipal,
-                  letterSpacing: -0.5,
+                  letterSpacing: -0.4,
                 ),
               ),
               Text(
                 'Tu negocio, siempre contigo.',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 12.5,
                   color: textoSecundario,
                   fontWeight: FontWeight.w400,
                 ),
@@ -169,10 +189,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         if (config.useSupabase)
-          IconButton.filledTonal(
+          IconButton.outlined(
             style: IconButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: Colors.red.shade400,
+              foregroundColor: verdeOscuro,
+              side: BorderSide(
+                color: verdeOscuro.withValues(alpha: 0.2),
+                width: 1,
+              ),
               elevation: 1,
               shadowColor: Colors.black12,
               shape: RoundedRectangleBorder(
@@ -181,47 +205,47 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             tooltip: 'Cerrar sesión',
             onPressed: () => Supabase.instance.client.auth.signOut(),
-            icon: const Icon(Icons.logout_rounded, size: 20),
+            icon: const Icon(Icons.logout_rounded, size: 19, color: verdeOscuro),
           ),
       ],
     );
   }
 
   // =========================================================================
-  // SECCIÓN 2: BANNER DE CONEXIÓN
+  // SECCIÓN 2: BANNER DE CONEXIÓN SUPABASE
   // =========================================================================
   Widget _buildConnectionBanner(AppConfig config) {
     final bool isLive = config.useSupabase;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: isLive ? verdeOscuro : const Color(0xFF2C3E50),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: (isLive ? verdeOscuro : const Color(0xFF2C3E50))
-                .withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+                .withValues(alpha: 0.22),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Row(
         children: <Widget>[
           Container(
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               isLive ? Icons.shield_outlined : Icons.offline_bolt_outlined,
               color: Colors.white,
-              size: 22,
+              size: 20,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,9 +254,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   isLive ? 'MODO SUPABASE' : 'MODO DEMO',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.75),
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
+                    letterSpacing: 0.6,
                   ),
                 ),
                 Text(
@@ -241,7 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       : 'Datos locales en memoria',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -251,10 +275,10 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
+              color: const Color(0xFF0F261B),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.25),
+                color: const Color(0xFF386B4F),
                 width: 1,
               ),
             ),
@@ -262,18 +286,18 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Container(
-                  width: 7,
-                  height: 7,
+                  width: 6.5,
+                  height: 6.5,
                   decoration: BoxDecoration(
                     color: isLive ? const Color(0xFF4EFA8B) : Colors.amberAccent,
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
                 Text(
                   isLive ? 'Conectado' : 'Offline',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFFE8F5EE),
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -287,38 +311,31 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // =========================================================================
-  // SECCIÓN 3: SALUDO
+  // SECCIÓN 3: SALUDO (Ilustración detallada de sillón, cuadros y planta)
   // =========================================================================
   Widget _buildGreeting(String nombre) {
     return Row(
       children: <Widget>[
+        // Ilustración de interior de hogar: sillón con sombreado + cuadros de pared + planta
         Container(
-          width: 52,
-          height: 52,
+          width: 56,
+          height: 56,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: <Color>[Color(0xFFE8F2EC), Color(0xFFD6E8DE)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: verdeSalvia.withValues(alpha: 0.15),
+                color: verdeSalvia.withValues(alpha: 0.18),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
-          child: const Center(
-            child: Icon(
-              Icons.home_outlined,
-              color: verdeOscuro,
-              size: 28,
-            ),
+          child: const CustomPaint(
+            size: Size(56, 56),
+            painter: _InteriorIllustrationPainter(),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,17 +343,17 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 '¡Hola, $nombre! 👋',
                 style: const TextStyle(
-                  fontSize: 21,
+                  fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: textoPrincipal,
                   letterSpacing: -0.3,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 1),
               const Text(
                 'Camas · Colchones · Accesorios · Santa Cruz',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 12,
                   color: textoSecundario,
                   fontWeight: FontWeight.w400,
                 ),
@@ -353,15 +370,15 @@ class _HomeScreenState extends State<HomeScreen> {
   // =========================================================================
   Widget _buildSummaryCard() {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.035),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -370,22 +387,22 @@ class _HomeScreenState extends State<HomeScreen> {
         children: <Widget>[
           Row(
             children: const <Widget>[
-              Icon(Icons.calendar_today_outlined, size: 16, color: verdeSalvia),
-              SizedBox(width: 8),
+              Icon(Icons.calendar_today_outlined, size: 15, color: verdeSalvia),
+              SizedBox(width: 7),
               Text(
                 'Resumen de hoy',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: textoPrincipal,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           if (_loadingResumen)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+              padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
@@ -396,7 +413,7 @@ class _HomeScreenState extends State<HomeScreen> {
           else ...<Widget>[
             Row(
               children: <Widget>[
-                // Mini tarjeta 1: Ventas
+                // 1. Ventas hoy
                 Expanded(
                   child: _buildMetricItem(
                     icon: Icons.shopping_bag_outlined,
@@ -407,21 +424,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                // Mini tarjeta 2: Monto
+                // 2. Monto total (Verde billete)
                 Expanded(
                   child: _buildMetricItem(
                     icon: Icons.payments_outlined,
                     value: 'Bs. ${_montoHoy.toStringAsFixed(0)}',
                     label: 'Monto total',
-                    bgColor: const Color(0xFFEBF5FB),
-                    iconColor: const Color(0xFF1E88E5),
+                    bgColor: const Color(0xFFEFF8F2),
+                    iconColor: const Color(0xFF257942),
                   ),
                 ),
                 const SizedBox(width: 10),
-                // Mini tarjeta 3: Pendientes
+                // 3. Pendientes (Triángulo naranja)
                 Expanded(
                   child: _buildMetricItem(
-                    icon: Icons.hourglass_top_outlined,
+                    icon: Icons.warning_amber_rounded,
                     value: '$_alertasStock',
                     label: 'Pendientes',
                     bgColor: const Color(0xFFFEF6E9),
@@ -430,13 +447,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
                 color: colorFondo,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 _ventasHoy == 0
@@ -444,7 +461,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     : '$_ventasHoy venta(s) registradas con éxito.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 11.5,
                   color: textoSecundario,
                   fontWeight: FontWeight.w500,
                 ),
@@ -464,35 +481,35 @@ class _HomeScreenState extends State<HomeScreen> {
     required Color iconColor,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         children: <Widget>[
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(9),
             ),
-            child: Icon(icon, color: iconColor, size: 18),
+            child: Icon(icon, color: iconColor, size: 17),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 15,
+            style: const TextStyle(
+              fontSize: 14,
               fontWeight: FontWeight.w800,
               color: textoPrincipal,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1),
           Text(
             label,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: 10.5,
               color: textoSecundario,
               fontWeight: FontWeight.w500,
             ),
@@ -505,42 +522,43 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // =========================================================================
-  // SECCIÓN 5: CUADRÍCULA DE TARJETAS (NUEVO FORMATO 2x2 + 1 FULL)
+  // =========================================================================
+  // SECCIÓN 5: CUADRÍCULA (Colores pastel saturados, texto al lado de ícono)
   // =========================================================================
   Widget _buildModuleGrid() {
     return Column(
       children: <Widget>[
-        // Fila 1: Tarjeta 1 y Tarjeta 2
+        // Fila 1: Tarjetas 1 y 2
         Row(
           children: <Widget>[
             Expanded(
               child: _ModuleCard(
                 title: 'Ventas y\nEntregas',
                 description: 'Registrar y gestionar ventas a domicilio',
-                icon: Icons.local_shipping_outlined,
+                icon: Icons.shopping_cart_outlined,
                 watermarkIcon: Icons.local_shipping_rounded,
-                bgColor: const Color(0xFFF3F9F5), // Verde pastel
-                accentColor: const Color(0xFF2E7D32),
+                bgColor: const Color(0xFFE2F4E9), // Verde pastel vivo
+                accentColor: const Color(0xFF1E7A3E),
                 onTap: () => _ir(const RecordsScreen()),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: _ModuleCard(
                 title: 'Ubicación GPS\nde Entrega',
                 description: 'GPS + mapa para localizar al cliente',
                 icon: Icons.location_on_outlined,
-                watermarkIcon: Icons.map_outlined,
-                bgColor: const Color(0xFFF0F6FA), // Azul pastel
-                accentColor: const Color(0xFF1976D2),
+                watermarkIcon: Icons.pin_drop_rounded,
+                bgColor: const Color(0xFFE0F0F8), // Azul pastel vivo
+                accentColor: const Color(0xFF1D709F),
                 onTap: () => _ir(const ContextLabScreen()),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
-        // Fila 2: Tarjeta 3 y Tarjeta 4
+        // Fila 2: Tarjetas 3 y 4
         Row(
           children: <Widget>[
             Expanded(
@@ -548,27 +566,27 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: 'Alertas de\nStock',
                 description: 'Productos con bajo inventario',
                 icon: Icons.notifications_none_outlined,
-                watermarkIcon: Icons.inventory_2_outlined,
-                bgColor: const Color(0xFFFEF8ED), // Amarillo/Naranja pastel
+                watermarkIcon: Icons.all_inbox_rounded,
+                bgColor: const Color(0xFFFEEEDB), // Naranja/Ámbar pastel vivo
                 accentColor: const Color(0xFFD97706),
                 onTap: () => _ir(const AlertasStockScreen()),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: _ModuleCard(
                 title: 'Catálogo de\nProductos',
                 description: 'Precios y medidas de camas y colchones',
                 icon: Icons.bed_outlined,
-                watermarkIcon: Icons.king_bed_outlined,
-                bgColor: const Color(0xFFF6F2FA), // Lila/Morado pastel
+                watermarkIcon: Icons.bed_rounded,
+                bgColor: const Color(0xFFEFE6FA), // Morado/Lila pastel vivo
                 accentColor: const Color(0xFF7C3AED),
                 onTap: () => _ir(const CatalogoScreen()),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
         // Fila 3: Tarjeta 5 (Full Ancho)
         _ModuleCardFullWidth(
@@ -576,8 +594,8 @@ class _HomeScreenState extends State<HomeScreen> {
           description: 'Nombre, sucursal y configuración del sistema',
           icon: Icons.settings_outlined,
           watermarkIcon: Icons.tune_rounded,
-          bgColor: const Color(0xFFFDF2F4), // Rosa pastel suave
-          accentColor: const Color(0xFFE11D48),
+          bgColor: const Color(0xFFFDE5EB), // Rosa pastel vivo
+          accentColor: const Color(0xFFC83A5A),
           onTap: () => _ir(const SettingsScreen()),
         ),
       ],
@@ -585,24 +603,25 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // =========================================================================
-  // SECCIÓN 6: BARRA DE NAVEGACIÓN INFERIOR ELEVADA Y FLOTANTE
+  // SECCIÓN 6: BARRA DE NAVEGACIÓN FLOTANTE ELEVADA
   // =========================================================================
   Widget _buildFloatingBottomNav() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      height: 68,
+      margin: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      height: 64,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(28),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: 0.09),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Stack(
+        clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: <Widget>[
           Row(
@@ -623,7 +642,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _ir(const RecordsScreen());
                 },
               ),
-              const SizedBox(width: 54), // Espacio para el botón central '+'
+              const SizedBox(width: 52),
               _buildNavItem(
                 icon: Icons.notifications_none_outlined,
                 label: 'Alertas',
@@ -644,9 +663,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          // Botón Central Grande '+' que sobresale
           Positioned(
-            top: -6,
+            top: -12,
             child: GestureDetector(
               onTap: () async {
                 final changed = await Navigator.push<bool>(
@@ -658,23 +676,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (changed == true) _cargarResumenDia();
               },
               child: Container(
-                width: 54,
-                height: 54,
+                width: 52,
+                height: 52,
                 decoration: BoxDecoration(
                   color: verdeOscuro,
                   shape: BoxShape.circle,
                   boxShadow: <BoxShadow>[
                     BoxShadow(
                       color: verdeOscuro.withValues(alpha: 0.35),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
                     ),
                   ],
                 ),
-                child: const Icon(
-                  Icons.add_rounded,
-                  color: Colors.white,
-                  size: 30,
+                alignment: Alignment.center,
+                child: const Center(
+                  child: Icon(
+                    Icons.add_rounded,
+                    color: Colors.white,
+                    size: 30,
+                  ),
                 ),
               ),
             ),
@@ -692,22 +713,22 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(
               icon,
-              size: 22,
+              size: 21,
               color: isSelected ? verdeOscuro : const Color(0xFFA0A8A3),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 10.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? verdeOscuro : const Color(0xFFA0A8A3),
               ),
@@ -720,7 +741,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // ===========================================================================
-// WIDGETS AUXILIARES: TARJETA DE CUADRÍCULA Y TARJETA FULL ANCHO
+// WIDGETS AUXILIARES: TARJETAS CON FLECHA '›' EN SU PROPIA FILA INFERIOR
 // ===========================================================================
 class _ModuleCard extends StatelessWidget {
   const _ModuleCard({
@@ -745,94 +766,119 @@ class _ModuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(20),
       child: Container(
-        height: 165,
-        clipBehavior: Clip.antiAlias,
+        height: 148,
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: accentColor.withValues(alpha: 0.18),
+            width: 1.0,
+          ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.025),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: accentColor.withValues(alpha: 0.18),
+              blurRadius: 10,
+              offset: const Offset(0, 3.5),
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 1.5),
             ),
           ],
         ),
-        child: Stack(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Ilustración decorativa de fondo muy sutil
-            Positioned(
-              right: -12,
-              bottom: -12,
-              child: Icon(
-                watermarkIcon,
-                size: 80,
-                color: accentColor.withValues(alpha: 0.07),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Icon(icon, color: accentColor, size: 20),
-                      ),
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.chevron_right_rounded,
-                          size: 18,
-                          color: Color(0xFF8C9890),
-                        ),
+            // Fila superior: Ícono circular + Título y Descripción
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  const Spacer(),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1C241F),
-                      height: 1.15,
+                  child: Center(
+                    child: Icon(icon, color: accentColor, size: 19),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF1C241F),
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        description,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Color(0xFF637368),
+                          height: 1.18,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+            // Fila inferior: Botón circular con flecha '›' + Marca de agua sutil en la misma fila
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1.5),
+                      ),
+                    ],
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: Color(0xFF637368),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF717D75),
-                      height: 1.2,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+                ),
+                Icon(
+                  watermarkIcon,
+                  size: 32,
+                  color: accentColor.withValues(alpha: 0.22),
+                ),
+              ],
             ),
           ],
         ),
@@ -864,52 +910,64 @@ class _ModuleCardFullWidth extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(20),
       child: Container(
-        height: 84,
+        height: 74,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: accentColor.withValues(alpha: 0.18),
+            width: 1.0,
+          ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.025),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: accentColor.withValues(alpha: 0.18),
+              blurRadius: 10,
+              offset: const Offset(0, 3.5),
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 1.5),
             ),
           ],
         ),
         child: Stack(
           children: <Widget>[
             Positioned(
-              right: 20,
-              bottom: -15,
+              right: 48,
+              bottom: -10,
               child: Icon(
                 watermarkIcon,
-                size: 90,
-                color: accentColor.withValues(alpha: 0.07),
+                size: 64,
+                color: accentColor.withValues(alpha: 0.16),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: <Widget>[
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
+                      shape: BoxShape.circle,
                       boxShadow: <BoxShadow>[
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 6,
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),
                       ],
                     ),
-                    child: Icon(icon, color: accentColor, size: 22),
+                    child: Center(
+                      child: Icon(icon, color: accentColor, size: 19),
+                    ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -918,7 +976,7 @@ class _ModuleCardFullWidth extends StatelessWidget {
                         Text(
                           title,
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: Color(0xFF1C241F),
                           ),
@@ -927,8 +985,8 @@ class _ModuleCardFullWidth extends StatelessWidget {
                         Text(
                           description,
                           style: const TextStyle(
-                            fontSize: 11.5,
-                            color: Color(0xFF717D75),
+                            fontSize: 11,
+                            color: Color(0xFF637368),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -937,16 +995,25 @@ class _ModuleCardFullWidth extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1.5),
+                        ),
+                      ],
                     ),
-                    child: const Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: Color(0xFF8C9890),
+                    child: const Center(
+                      child: Icon(
+                        Icons.chevron_right_rounded,
+                        size: 19,
+                        color: Color(0xFF637368),
+                      ),
                     ),
                   ),
                 ],
@@ -957,4 +1024,210 @@ class _ModuleCardFullWidth extends StatelessWidget {
       ),
     );
   }
+}
+
+// ===========================================================================
+// ILUSTRACIÓN VECTORIAL ARTESANAL: DORMITORIO CON CAMA ORTOPÉDICA, CUADROS Y PLANTA
+// ===========================================================================
+class _InteriorIllustrationPainter extends CustomPainter {
+  const _InteriorIllustrationPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // 1. Fondo suave con gradiente cálido salvia
+    final bgRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, w, h),
+      const Radius.circular(18),
+    );
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: <Color>[Color(0xFFE8F2EC), Color(0xFFD6E7DC)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRRect(bgRect, bgPaint);
+
+    final borderPaint = Paint()
+      ..color = const Color(0xFF4E7760).withValues(alpha: 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    canvas.drawRRect(bgRect, borderPaint);
+
+    // 2. Cuadros decorativos en la pared del dormitorio
+    // Cuadro 1 (Arriba izquierda)
+    final frame1 = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(8, 7, 13, 14),
+      const Radius.circular(2),
+    );
+    final frame1Paint = Paint()..color = const Color(0xFFD4AF37).withValues(alpha: 0.7);
+    canvas.drawRRect(frame1, frame1Paint);
+    final frame1Inner = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(9.5, 8.5, 10, 11),
+      const Radius.circular(1.2),
+    );
+    final frame1InnerPaint = Paint()..color = const Color(0xFFEBF4EE);
+    canvas.drawRRect(frame1Inner, frame1InnerPaint);
+    // Paisaje minimalista en el cuadro
+    final artSun = Paint()..color = const Color(0xFFE59866);
+    canvas.drawCircle(const Offset(14.5, 12), 2.0, artSun);
+    final artHill = Paint()..color = const Color(0xFF52796F);
+    final hillPath = Path()
+      ..moveTo(9.5, 19.5)
+      ..lineTo(14, 15.5)
+      ..lineTo(17.5, 17.5)
+      ..lineTo(19.5, 16)
+      ..lineTo(19.5, 19.5)
+      ..close();
+    canvas.drawPath(hillPath, artHill);
+
+    // Cuadro 2 (Arriba centro-derecha)
+    final frame2 = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(24, 8, 9, 10),
+      const Radius.circular(1.5),
+    );
+    final frame2Paint = Paint()..color = const Color(0xFF8D6E63).withValues(alpha: 0.6);
+    canvas.drawRRect(frame2, frame2Paint);
+    final frame2Inner = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(25, 9, 7, 8),
+      const Radius.circular(1),
+    );
+    final frame2InnerPaint = Paint()..color = const Color(0xFFFFF3E0);
+    canvas.drawRRect(frame2Inner, frame2InnerPaint);
+    final artGeo = Paint()..color = const Color(0xFFD35400).withValues(alpha: 0.7);
+    canvas.drawCircle(const Offset(28.5, 13), 1.8, artGeo);
+
+    // 3. Planta de dormitorio a la derecha
+    final potPath = Path()
+      ..moveTo(44, 40)
+      ..lineTo(49, 40)
+      ..lineTo(48, 48)
+      ..lineTo(45, 48)
+      ..close();
+    final potPaint = Paint()..color = const Color(0xFFD35400).withValues(alpha: 0.85);
+    canvas.drawPath(potPath, potPaint);
+    final potRim = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(43, 38.5, 7, 2),
+      const Radius.circular(1),
+    );
+    canvas.drawRRect(potRim, Paint()..color = const Color(0xFFBA4A00));
+    final leafPaint1 = Paint()..color = const Color(0xFF2D6A4F);
+    final leafPaint2 = Paint()..color = const Color(0xFF52B788);
+    final leaf1 = Path()
+      ..moveTo(46, 39)
+      ..quadraticBezierTo(43, 31, 41, 32)
+      ..quadraticBezierTo(44, 35, 46, 39);
+    canvas.drawPath(leaf1, leafPaint1);
+    final leaf2 = Path()
+      ..moveTo(46, 39)
+      ..quadraticBezierTo(46, 26, 48, 25)
+      ..quadraticBezierTo(48, 32, 46, 39);
+    canvas.drawPath(leaf2, leafPaint2);
+
+    // 4. Alfombra / base
+    final rugRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(6, 47, 36, 4),
+      const Radius.circular(2),
+    );
+    final rugPaint = Paint()..color = const Color(0xFFCADBD0);
+    canvas.drawRRect(rugRect, rugPaint);
+
+    // 5. CAMA ORTOPÉDICA & BOX SPRING (Mueblería Edén)
+    // Sombra proyectada en la base
+    final shadowPaint = Paint()
+      ..color = const Color(0xFF1B3B2B).withValues(alpha: 0.18)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
+    canvas.drawOval(const Rect.fromLTWH(7, 46, 34, 4), shadowPaint);
+
+    // Patas de madera de la cama
+    final legPaint = Paint()
+      ..color = const Color(0xFF6E473B)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(9, 44), const Offset(9, 48), legPaint);
+    canvas.drawLine(const Offset(37, 44), const Offset(37, 48), legPaint);
+
+    // Cabecera acolchonada premium (Headboard)
+    final headboardRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(7, 21, 32, 16),
+      const Radius.circular(3.5),
+    );
+    final headboardPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: <Color>[Color(0xFF244C37), Color(0xFF163224)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(const Rect.fromLTWH(7, 21, 32, 16));
+    canvas.drawRRect(headboardRect, headboardPaint);
+
+    // Botones de capitoneado en la cabecera
+    final tuftPaint = Paint()..color = const Color(0xFF386B4F);
+    canvas.drawCircle(const Offset(13, 26), 1.0, tuftPaint);
+    canvas.drawCircle(const Offset(23, 26), 1.0, tuftPaint);
+    canvas.drawCircle(const Offset(33, 26), 1.0, tuftPaint);
+
+    // Almohadas ortopédicas (2 almohadas esponjosas)
+    final pillowPaint = Paint()..color = Colors.white;
+    final pillowShadow = Paint()..color = const Color(0xFFC2D6CC);
+    // Almohada 1 (izquierda)
+    final pillow1 = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(9, 29, 12, 6.5),
+      const Radius.circular(2.5),
+    );
+    canvas.drawRRect(pillow1, pillowShadow);
+    final pillow1Top = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(9.5, 29, 11, 5.5),
+      const Radius.circular(2),
+    );
+    canvas.drawRRect(pillow1Top, pillowPaint);
+    // Almohada 2 (derecha)
+    final pillow2 = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(24, 29, 12, 6.5),
+      const Radius.circular(2.5),
+    );
+    canvas.drawRRect(pillow2, pillowShadow);
+    final pillow2Top = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(24.5, 29, 11, 5.5),
+      const Radius.circular(2),
+    );
+    canvas.drawRRect(pillow2Top, pillowPaint);
+
+    // Colchón ortopédico base (Box spring y colchón)
+    final mattressRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(8, 33, 31, 12),
+      const Radius.circular(3),
+    );
+    final mattressPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: <Color>[Color(0xFFF7FAF8), Color(0xFFE3EFE8)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(const Rect.fromLTWH(8, 33, 31, 12));
+    canvas.drawRRect(mattressRect, mattressPaint);
+
+    // Cubrecama / Edredón doblado en verde esmeralda y mostaza
+    final duvetRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(8, 37, 31, 8),
+      const Radius.circular(2.5),
+    );
+    final duvetPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: <Color>[Color(0xFF2C5E45), Color(0xFF1A3829)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(const Rect.fromLTWH(8, 37, 31, 8));
+    canvas.drawRRect(duvetRect, duvetPaint);
+
+    // Ribete o banda decorativa mostaza/dorada del edredón
+    final goldTrim = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(8, 36.5, 31, 1.5),
+      const Radius.circular(0.7),
+    );
+    canvas.drawRRect(goldTrim, Paint()..color = const Color(0xFFE5A93C));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
