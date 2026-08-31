@@ -10,6 +10,7 @@ import 'about_adaptation_screen.dart';
 import 'alertas_stock_screen.dart';
 import 'catalogo_screen.dart';
 import 'context/context_lab_screen.dart';
+import 'promociones_screen.dart';
 import 'record_form_screen.dart';
 import 'records_screen.dart';
 import 'settings_screen.dart';
@@ -115,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 110),
             children: <Widget>[
-              // ── 1. ENCABEZADO ─────────────────────────────────────────
+              // ── 1. ENCABEZADO CON MENÚ DE 3 LÍNEAS ────────────────────
               _buildHeader(config),
               const SizedBox(height: 14),
 
@@ -127,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _buildGreeting(nombre),
               const SizedBox(height: 16),
 
-              // ── 4. RESUMEN DEL DÍA ─────────────────────────────────────
+              // ── 4. RESUMEN DEL DÍA (CON ACCESOS INTERACTIVOS) ──────────
               _buildSummaryCard(),
               const SizedBox(height: 12),
 
@@ -138,21 +139,73 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      // ── 6. BARRA DE NAVEGACIÓN FLOTANTE ELEVADA ───────────────────────
+      // ── 6. BARRA DE NAVEGACIÓN FLOTANTE ELEVADA SIMPLIFICADA ──────────
       extendBody: true,
       bottomNavigationBar: _buildFloatingBottomNav(),
     );
   }
 
   // =========================================================================
-  // SECCIÓN 1: ENCABEZADO
+  // SECCIÓN 1: ENCABEZADO CON MENÚ DE 3 LÍNEAS (Ajustes y Acerca de la app)
   // =========================================================================
   Widget _buildHeader(AppConfig config) {
     return Row(
       children: <Widget>[
-        InkWell(
-          onTap: () => _ir(const AboutAdaptationScreen()),
-          borderRadius: BorderRadius.circular(14),
+        PopupMenuButton<String>(
+          offset: const Offset(0, 48),
+          elevation: 6,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: verdeOscuro.withValues(alpha: 0.1),
+              width: 1,
+            ),
+          ),
+          onSelected: (value) {
+            if (value == 'ajustes') {
+              _ir(const SettingsScreen());
+            } else if (value == 'acerca') {
+              _ir(const AboutAdaptationScreen());
+            }
+          },
+          itemBuilder: (context) => <PopupMenuEntry<String>>[
+            PopupMenuItem<String>(
+              value: 'ajustes',
+              child: Row(
+                children: const <Widget>[
+                  Icon(Icons.settings_outlined, color: verdeOscuro, size: 20),
+                  SizedBox(width: 12),
+                  Text(
+                    'Ajustes y Preferencias',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13.5,
+                      color: textoPrincipal,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const PopupMenuDivider(height: 1),
+            PopupMenuItem<String>(
+              value: 'acerca',
+              child: Row(
+                children: const <Widget>[
+                  Icon(Icons.info_outline_rounded, color: verdeOscuro, size: 20),
+                  SizedBox(width: 12),
+                  Text(
+                    'Acerca de la app',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13.5,
+                      color: textoPrincipal,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -381,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // =========================================================================
-  // SECCIÓN 4: RESUMEN DEL DÍA
+  // SECCIÓN 4: RESUMEN DEL DÍA (CON ACCESOS DIRECTOS INTERACTIVOS)
   // =========================================================================
   Widget _buildSummaryCard() {
     return Container(
@@ -401,15 +454,40 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
-            children: const <Widget>[
-              Icon(Icons.calendar_today_outlined, size: 15, color: verdeSalvia),
-              SizedBox(width: 7),
-              Text(
-                'Resumen de hoy',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.bold,
-                  color: textoPrincipal,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Row(
+                children: const <Widget>[
+                  Icon(Icons.calendar_today_outlined, size: 15, color: verdeSalvia),
+                  SizedBox(width: 7),
+                  Text(
+                    'Resumen de hoy',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                      color: textoPrincipal,
+                    ),
+                  ),
+                ],
+              ),
+              InkWell(
+                onTap: () => _ir(const RecordsScreen()),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  child: Row(
+                    children: const <Widget>[
+                      Text(
+                        'Ver todo',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: verdeSalvia,
+                        ),
+                      ),
+                      Icon(Icons.chevron_right_rounded, size: 16, color: verdeSalvia),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -428,7 +506,7 @@ class _HomeScreenState extends State<HomeScreen> {
           else ...<Widget>[
             Row(
               children: <Widget>[
-                // 1. Ventas hoy
+                // 1. Ventas hoy (Tocar para ver listado)
                 Expanded(
                   child: _buildMetricItem(
                     icon: Icons.shopping_bag_outlined,
@@ -436,10 +514,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: 'Ventas hoy',
                     bgColor: const Color(0xFFF1F8F4),
                     iconColor: const Color(0xFF2E7D32),
+                    onTap: () => _ir(const RecordsScreen()),
                   ),
                 ),
                 const SizedBox(width: 10),
-                // 2. Monto total (Verde billete)
+                // 2. Monto total (Verde billete - Tocar para ver ventas)
                 Expanded(
                   child: _buildMetricItem(
                     icon: Icons.payments_outlined,
@@ -447,10 +526,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: 'Monto total',
                     bgColor: const Color(0xFFEFF8F2),
                     iconColor: const Color(0xFF257942),
+                    onTap: () => _ir(const RecordsScreen()),
                   ),
                 ),
                 const SizedBox(width: 10),
-                // 3. Pendientes (Triángulo naranja)
+                // 3. Pendientes (Triángulo naranja - Tocar para ver pendientes)
                 Expanded(
                   child: _buildMetricItem(
                     icon: Icons.warning_amber_rounded,
@@ -458,27 +538,37 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: 'Pendientes',
                     bgColor: const Color(0xFFFEF6E9),
                     iconColor: const Color(0xFFE67E22),
+                    onTap: () => _ir(const RecordsScreen(initialFilter: 'pendiente')),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(
-                color: colorFondo,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                _ventasHoy == 0
-                    ? 'Todavía no hay ventas registradas hoy.'
-                    : '$_ventasHoy venta(s) registradas con éxito.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: textoSecundario,
-                  fontWeight: FontWeight.w500,
+            InkWell(
+              onTap: () => _ir(const RecordsScreen()),
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: colorFondo,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      _ventasHoy == 0
+                          ? 'Todavía no hay ventas registradas hoy.'
+                          : '$_ventasHoy venta(s) registradas con éxito. Toca para ver.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: textoSecundario,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -494,51 +584,82 @@ class _HomeScreenState extends State<HomeScreen> {
     required String label,
     required Color bgColor,
     required Color iconColor,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-      decoration: BoxDecoration(
-        color: bgColor,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(icon, color: iconColor, size: 17),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: textoPrincipal,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: iconColor.withValues(alpha: 0.15),
+              width: 1,
             ),
           ),
-          const SizedBox(height: 1),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 10.5,
-              color: textoSecundario,
-              fontWeight: FontWeight.w500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: Column(
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(9),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Icon(icon, color: iconColor, size: 17),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: textoPrincipal,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: textoSecundario,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 13,
+                    color: iconColor.withValues(alpha: 0.7),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   // =========================================================================
-  // =========================================================================
-  // SECCIÓN 5: CUADRÍCULA (Colores pastel saturados, texto al lado de ícono)
+  // SECCIÓN 5: CUADRÍCULA (Módulo de Promociones integrado según ProyectoSistemaVenta)
   // =========================================================================
   Widget _buildModuleGrid() {
     return Column(
@@ -603,22 +724,22 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 12),
 
-        // Fila 3: Tarjeta 5 (Full Ancho)
+        // Fila 3: Tarjeta 5 (Módulo de Promociones - Full Ancho)
         _ModuleCardFullWidth(
-          title: 'Ajustes y Preferencias',
-          description: 'Nombre, sucursal y configuración del sistema',
-          icon: Icons.settings_outlined,
-          watermarkIcon: Icons.tune_rounded,
-          bgColor: const Color(0xFFFDE5EB), // Rosa pastel vivo
-          accentColor: const Color(0xFFC83A5A),
-          onTap: () => _ir(const SettingsScreen()),
+          title: 'Módulo de Promociones',
+          description: 'Descuentos, ofertas vigentes y combos especiales',
+          icon: Icons.local_offer_outlined,
+          watermarkIcon: Icons.percent_rounded,
+          bgColor: const Color(0xFFFDECEB), // Coral/Naranja cálido pastel vivo
+          accentColor: const Color(0xFFD9480F),
+          onTap: () => _ir(const PromocionesScreen()),
         ),
       ],
     );
   }
 
   // =========================================================================
-  // SECCIÓN 6: BARRA DE NAVEGACIÓN FLOTANTE ELEVADA
+  // SECCIÓN 6: BARRA DE NAVEGACIÓN FLOTANTE ELEVADA (Inicio, +, Acceso Rápido)
   // =========================================================================
   Widget _buildFloatingBottomNav() {
     return Container(
@@ -640,46 +761,32 @@ class _HomeScreenState extends State<HomeScreen> {
         alignment: Alignment.center,
         children: <Widget>[
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: <Widget>[
+              // Botón 1: Inicio (Izquierda)
               _buildNavItem(
                 icon: Icons.home_rounded,
                 label: 'Inicio',
                 isSelected: _currentNavIndex == 0,
                 onTap: () => setState(() => _currentNavIndex = 0),
               ),
+              // Espacio central para la bolita flotante (+)
+              const SizedBox(width: 70),
+              // Botón 2: Acceso rápido a Promociones (Derecha)
               _buildNavItem(
-                icon: Icons.receipt_long_outlined,
-                label: 'Ventas',
+                icon: Icons.local_offer_outlined,
+                label: 'Promociones',
                 isSelected: _currentNavIndex == 1,
                 onTap: () {
                   setState(() => _currentNavIndex = 1);
-                  _ir(const RecordsScreen());
-                },
-              ),
-              const SizedBox(width: 52),
-              _buildNavItem(
-                icon: Icons.notifications_none_outlined,
-                label: 'Alertas',
-                isSelected: _currentNavIndex == 2,
-                onTap: () {
-                  setState(() => _currentNavIndex = 2);
-                  _ir(const AlertasStockScreen());
-                },
-              ),
-              _buildNavItem(
-                icon: Icons.more_horiz_rounded,
-                label: 'Más',
-                isSelected: _currentNavIndex == 3,
-                onTap: () {
-                  setState(() => _currentNavIndex = 3);
-                  _ir(const AboutAdaptationScreen());
+                  _ir(const PromocionesScreen());
                 },
               ),
             ],
           ),
+          // Botón central flotante (+)
           Positioned(
-            top: -12,
+            top: -14,
             child: GestureDetector(
               onTap: () async {
                 final changed = await Navigator.push<bool>(
@@ -691,26 +798,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (changed == true) _cargarResumenDia();
               },
               child: Container(
-                width: 52,
-                height: 52,
+                width: 54,
+                height: 54,
                 decoration: BoxDecoration(
                   color: verdeOscuro,
                   shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 3),
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: verdeOscuro.withValues(alpha: 0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 5),
+                      color: verdeOscuro.withValues(alpha: 0.38),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
                 alignment: Alignment.center,
-                child: const Center(
-                  child: Icon(
-                    Icons.add_rounded,
-                    color: Colors.white,
-                    size: 30,
-                  ),
+                child: const Icon(
+                  Icons.add_rounded,
+                  color: Colors.white,
+                  size: 32,
                 ),
               ),
             ),
@@ -728,23 +834,23 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(
               icon,
-              size: 21,
+              size: 23,
               color: isSelected ? verdeOscuro : const Color(0xFFA0A8A3),
             ),
             const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
                 color: isSelected ? verdeOscuro : const Color(0xFFA0A8A3),
               ),
             ),

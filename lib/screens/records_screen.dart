@@ -6,7 +6,9 @@ import '../repositories/registro_repository.dart';
 import 'record_form_screen.dart';
 
 class RecordsScreen extends StatefulWidget {
-  const RecordsScreen({super.key});
+  const RecordsScreen({super.key, this.initialFilter = 'todos'});
+
+  final String initialFilter;
 
   @override
   State<RecordsScreen> createState() => _RecordsScreenState();
@@ -17,12 +19,13 @@ class _RecordsScreenState extends State<RecordsScreen> {
   String? _error;
   List<Registro> _items = const <Registro>[];
   String _searchQuery = '';
-  String _selectedFilter = 'todos';
+  late String _selectedFilter;
   final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    _selectedFilter = widget.initialFilter;
     _load();
   }
 
