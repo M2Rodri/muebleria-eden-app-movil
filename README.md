@@ -150,6 +150,6 @@ lib/
 ## 10. Datos de la Entrega
 * **Nombre de la Aplicación:** Mueblería Edén App Móvil
 * **Application ID (Android):** `bo.edu.uajms.eden_muebleria`
-* **Versión Oficial:** `3.0.0+1`
+* **Versión Oficial:** `1.0.0+1`
 * **Keystore de Firma:** Firmado en modo Release (`upload-keystore.jks`)
 * **Fecha de Compilación y Entrega:** 31 de Agosto de 2026
