@@ -2,6 +2,10 @@
 
 Aplicación móvil corporativa desarrollada en **Flutter (Material 3)** para la gestión operativa y comercial de **Mueblería Edén** (Santa Cruz de la Sierra, Bolivia), negocio especializado en camas, somieres, colchones ortopédicos y complementos de descanso.
 
+> ### 🔑 Credenciales de Acceso para Evaluación / Prueba del APK
+> * **Correo Electrónico:** `admin@rodri.com`
+> * **Contraseña:** `admin123`
+
 ---
 
 ## 1. Descripción del Proyecto
