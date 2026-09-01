@@ -141,9 +141,6 @@ flutter build apk --release --split-per-abi --dart-define-from-file=config/local
 
 Esto genera tres archivos en `build/app/outputs/flutter-apk/`, uno por arquitectura. El archivo entregado corresponde a `app-arm64-v8a-release.apk`, renombrado como `MuebleriaEden_1.0.0_release.apk` para la entrega final.
 
-El binario compilado se genera en:
-📍 `build/app/outputs/flutter-apk/app-release.apk`
-
 ---
 
 ## 9. Estructura del Proyecto
