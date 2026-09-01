@@ -9,6 +9,11 @@ La aplicación móvil de **Mueblería Edén** digitaliza el flujo integral de ve
 
 ---
 
+## Problema que Resuelve
+Mueblería Edén no contaba con un sistema digital para gestionar ventas, entregas e inventario, dependiendo de registros manuales sin trazabilidad, sin control de stock en tiempo real y sin georreferencia de las entregas a domicilio. Esta aplicación centraliza y digitaliza ese flujo comercial completo, permitiendo al propietario y equipo de ventas operar de forma más rápida, ordenada y con menos errores.
+
+---
+
 ## 2. Tecnologías y APIs Integradas
 * **Framework & Lenguaje:** Flutter 3.44.8 / Dart 3.12.2 (Null Safety).
 * **Diseño Visual:** Material 3 con paleta personalizada de marca (Verde Bosque `#1B3B2B`, Crema Cálido `#F9F8F5`, Ámbar `#D9822B`).
@@ -127,6 +132,15 @@ flutter test
 flutter build apk --release --dart-define-from-file=config/local.json
 ```
 
+### Generación de APK dividido por arquitectura (recomendado para entrega)
+Para reducir el peso del archivo final y cumplir con los límites de subida de la plataforma, se recomienda compilar con la opción `--split-per-abi`:
+
+```bash
+flutter build apk --release --split-per-abi --dart-define-from-file=config/local.json
+```
+
+Esto genera tres archivos en `build/app/outputs/flutter-apk/`, uno por arquitectura. El archivo entregado corresponde a `app-arm64-v8a-release.apk`, renombrado como `MuebleriaEden_1.0.0_release.apk` para la entrega final.
+
 El binario compilado se genera en:
 📍 `build/app/outputs/flutter-apk/app-release.apk`
 
@@ -146,9 +160,25 @@ lib/
 
 ---
 
+## Limitaciones Conocidas
+* El modo Demo no persiste datos entre sesiones; solo simula el flujo offline con datos locales temporales.
+* La aplicación fue probada en dispositivos con Android API 31–35; no se ha validado el comportamiento en versiones anteriores.
+* El módulo de mapa y GPS muestra la ubicación georreferenciada del punto de entrega, pero no incluye navegación turn-by-turn.
+* La consulta del clima depende de conexión a internet; sin conexión se muestra el estado de fallback definido en el servicio.
+
+---
+
 ## 10. Datos de la Entrega
 * **Nombre de la Aplicación:** Mueblería Edén App Móvil
 * **Application ID (Android):** `bo.edu.uajms.eden_muebleria`
 * **Versión Oficial:** `1.0.0+1`
 * **Keystore de Firma:** Firmado en modo Release (`upload-keystore.jks`)
 * **Fecha de Compilación y Entrega:** 31 de Agosto de 2026
+
+---
+
+## Autor del Proyecto
+**Rodrigo Mamani Mamani**
+Módulo 3 · Desarrollo de Aplicaciones Móviles
+Universidad Autónoma "Juan Misael Saracho" — Dirección de Posgrado
+Gestión 2026
